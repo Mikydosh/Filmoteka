@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Filmotéka</string>
+
+    // Navigace
+    <string name="nav_movies">Filmy</string>
+    <string name="nav_series">Seriály</string>
+    <string name="nav_lists">Seznamy</string>
+    <string name="nav_settings">Nastavení</string>
 </resources>
