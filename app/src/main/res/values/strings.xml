@@ -6,4 +6,17 @@
     <string name="nav_series">Seriály</string>
     <string name="nav_lists">Seznamy</string>
     <string name="nav_settings">Nastavení</string>
+
+    // Nastavení
+    <string name="settings_appearance">Vzhled</string>
+    <string name="settings_theme_system">Podle systému</string>
+    <string name="settings_theme_light">Světlý</string>
+    <string name="settings_theme_dark">Tmavý</string>
+    <string name="settings_dynamic_color">Dynamické barvy</string>
+    <string name="settings_dynamic_color_hint">Barvy podle tapety (Android 12 a novější)</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_version">Verze %1$s</string>
+    <string name="settings_author">Autor: Michal Dolanský</string>
+    <string name="settings_repository">Zdrojový kód na GitHubu</string>
+    <string name="settings_tmdb_notice">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
 </resources>
