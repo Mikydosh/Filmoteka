@@ -19,4 +19,12 @@
     <string name="settings_author">Autor: Michal Dolanský</string>
     <string name="settings_repository">Zdrojový kód na GitHubu</string>
     <string name="settings_tmdb_notice">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+
+    // Browse - filmy + seriály
+    <string name="browse_popular">Populární</string>
+    <string name="browse_top_rated">Nejlepší</string>
+    <string name="browse_upcoming_movie">Připravované</string>
+    <string name="browse_upcoming_tv">Právě vysílané</string>
+    <string name="browse_error">Nepodařilo se načíst data.</string>
+    <string name="browse_retry">Zkusit znovu</string>
 </resources>

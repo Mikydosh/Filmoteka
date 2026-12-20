@@ -8,7 +8,6 @@ import io.github.mikydosh.filmoteka.data.remote.createTmdbApi
 class FilmotekaApplication : Application() {
 
     // Společné věci celé aplikace
-    val settingsRepository by lazy { SettingsRepository(this) } // lazy = vytvoří se až při prvním použití
-
+    val settingsRepository by lazy { SettingsRepository(this) }
     val mediaRepository by lazy { MediaRepository(createTmdbApi()) }
 }

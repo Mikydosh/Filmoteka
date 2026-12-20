@@ -29,6 +29,7 @@ import io.github.mikydosh.filmoteka.browse.BrowseScreen
 import io.github.mikydosh.filmoteka.lists.ListsScreen
 import io.github.mikydosh.filmoteka.settings.SettingsScreen
 import androidx.compose.foundation.layout.padding
+import io.github.mikydosh.filmoteka.model.MediaType
 
 private data class TopLevelDestination(
     val route: Any,
@@ -80,8 +81,8 @@ fun FilmotekaApp() {
             startDestination = MoviesRoute,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable<MoviesRoute> { BrowseScreen(R.string.nav_movies) }
-            composable<SeriesRoute> { BrowseScreen(R.string.nav_series) }
+            composable<MoviesRoute> { BrowseScreen(type = MediaType.MOVIE) }
+            composable<SeriesRoute> { BrowseScreen(type = MediaType.TV) }
             composable<ListsRoute> { ListsScreen() }
             composable<SettingsRoute> { SettingsScreen() }
         }
