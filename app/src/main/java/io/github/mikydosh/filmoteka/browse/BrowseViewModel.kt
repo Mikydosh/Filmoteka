@@ -18,6 +18,7 @@ data class BrowseUiState(
     val category: Category = Category.POPULAR,
     val items: List<MediaItem> = emptyList(),
     val isLoading: Boolean = true,
+    val isLoadingMore: Boolean = false,
     val hasError: Boolean = false,
 )
 
@@ -31,6 +32,9 @@ class BrowseViewModel(
 
     private var loadJob: Job? = null
 
+    private var page = 1
+    private var totalPages = 1
+
     init {
         load()
     }
@@ -43,16 +47,38 @@ class BrowseViewModel(
     fun retry() = load()
 
     private fun load() {
-        loadJob?.cancel() // když uživatel přepne záložku, starý požadavek zrušíme
+        loadJob?.cancel()
+        page = 1
         loadJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, hasError = false) }
+            _uiState.update { it.copy(isLoading = true, isLoadingMore = false, hasError = false) }
             try {
-                val items = repository.loadPage(type, _uiState.value.category)
-                _uiState.update { it.copy(items = items, isLoading = false) }
+                val result = repository.loadPage(type, _uiState.value.category, 1)
+                totalPages = result.totalPages
+                _uiState.update { it.copy(items = result.items, isLoading = false) }
             } catch (e: CancellationException) {
-                throw e // zrušení není chyba, jen ho pustíme dál
+                throw e
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, hasError = true) }
+            }
+        }
+    }
+
+    fun loadMore() {
+        val state = _uiState.value
+        if (state.isLoading || state.isLoadingMore || page >= totalPages) return
+        loadJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingMore = true) }
+            try {
+                val result = repository.loadPage(type, state.category, page + 1)
+                page += 1
+                // distinctBy: TMDB občas vrátí stejný titul na dvou stránkách
+                _uiState.update {
+                    it.copy(items = (it.items + result.items).distinctBy { item -> item.id }, isLoadingMore = false)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoadingMore = false) }
             }
         }
     }

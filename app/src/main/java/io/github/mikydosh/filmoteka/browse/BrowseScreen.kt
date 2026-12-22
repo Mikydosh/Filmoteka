@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -38,6 +40,9 @@ import io.github.mikydosh.filmoteka.model.MediaType
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.luminance
@@ -80,20 +85,44 @@ fun BrowseScreen(
                     }
                 }
             }
-            else -> MediaGrid(state.items, fullDate = state.category == Category.UPCOMING)
+            else -> MediaGrid(
+                items = state.items,
+                fullDate = state.category == Category.UPCOMING,
+                isLoadingMore = state.isLoadingMore,
+                onLoadMore = viewModel::loadMore,
+            )
         }
     }
 }
 
 @Composable
-private fun MediaGrid(items: List<MediaItem>, fullDate: Boolean) {
+private fun MediaGrid(items: List<MediaItem>, fullDate: Boolean, isLoadingMore: Boolean, onLoadMore: () -> Unit) {
+    val gridState = rememberLazyGridState()
+    // true, když zbývá do konce seznamu posledních pár položek
+    val nearEnd by remember {
+        derivedStateOf {
+            val info = gridState.layoutInfo
+            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+            lastVisible >= info.totalItemsCount - 6
+        }
+    }
+    LaunchedEffect(nearEnd, items.size) {
+        if (nearEnd) onLoadMore()
+    }
+
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Adaptive(110.dp),
         contentPadding = PaddingValues(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(items) { item -> MediaTile(item, fullDate) }
+        if (isLoadingMore) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                CenteredBox { CircularProgressIndicator(Modifier.padding(16.dp)) }
+            }
+        }
     }
 }
 
@@ -135,7 +164,7 @@ private fun MediaTile(item: MediaItem, fullDate: Boolean) {
 private fun RatingBadge(rating: Double, modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     // 0 až 8 = červená -> zelená, 8 až 10 = zelená -> modrá
-    val hue = (if (rating <= 8) rating * 11 else 90 + (rating - 8) * 38).toFloat()
+    val hue = (if (rating <= 8) rating * 10 else 70 + (rating - 8) * 35).toFloat()
 
     val container: Color
     val content: Color
@@ -167,7 +196,9 @@ private fun RatingBadge(rating: Double, modifier: Modifier = Modifier) {
 
 @Composable
 private fun CenteredBox(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(Modifier.padding(16.dp))
+    }
 }
 
 // Rok, nebo celé datum
